@@ -10,12 +10,13 @@ import {
   ipcMain,
   webFrameMain
 } from 'electron'
-import { join } from 'path'
+import { basename, join } from 'path'
 import { electronApp, is } from '@electron-toolkit/utils'
 import { registerIpcHandlers } from './ipc-handlers'
 import { handleTabCycleKey, installAppMenu, sendShortcut } from './menu'
 import { MEDIA_CAPTURE_SUBFRAME_SCRIPT } from '../preload/media-capture'
 import { initAutoUpdater } from './updater'
+import { applyClientHintsToPage, installClientHintHeaders, learnBaseMetadata } from './client-hints'
 import { attachSyncWindow, initSync } from './sync'
 import { getCachedState, loadState, saveState, LIGHT_SHADE_HEX, DARK_SHADE_HEX } from './store'
 import icon from '../../resources/icon.png?asset'
@@ -196,6 +197,25 @@ async function pickDisplayMediaSource(
   return sources.find((s) => s.id === chosenId) ?? null
 }
 
+/**
+ * Gives a silo's session the UA its pages use unless a tab overrides it. Webviews set their own
+ * UA, but a service worker's script is fetched with the session's: without this, a silo with an
+ * Edge or Firefox preset registers its service workers as Chrome. (Inside the worker,
+ * `navigator.userAgent` stays the app-wide default; nothing per session reaches it.)
+ */
+function syncSiloUserAgent(ses: Electron.Session): void {
+  const state = getCachedState()
+  const dir = ses.storagePath ? basename(ses.storagePath).toLowerCase() : ''
+  const group = (state.groups as Array<{ id?: string; userAgent?: string }>).find(
+    (g) => !!g?.id && `silo-group-${g.id}`.toLowerCase() === dir
+  )
+  const ua =
+    group?.userAgent ||
+    state.defaultUserAgent ||
+    app.userAgentFallback.replace(/\s+Electron\/\S+/, '').replace(/\s+silo-browser\/\S+/i, '')
+  if (ses.getUserAgent() !== ua) ses.setUserAgent(ua)
+}
+
 function setupPermissionHandlers(ses: Electron.Session): void {
   if (handledSessions.has(ses)) return
   handledSessions.add(ses)
@@ -215,14 +235,12 @@ function setupPermissionHandlers(ses: Electron.Session): void {
     { useSystemPicker: true }
   )
 
-  // Strip Electron/app identifiers from this session's user agent so sites
-  // (especially Google sign-in) see a standard Chrome UA.
-  ses.setUserAgent(
-    ses
-      .getUserAgent()
-      .replace(/\s+Electron\/\S+/, '')
-      .replace(/\s+silo-browser\/\S+/i, '')
-  )
+  // The silo's user agent, or a standard Chrome UA (Electron/app identifiers stripped, so sites,
+  // especially Google sign-in, see a normal Chrome)
+  syncSiloUserAgent(ses)
+
+  // Client hints that agree with that user agent (Electron alone reports plain "Chromium")
+  installClientHintHeaders(ses)
 
   ses.setPermissionRequestHandler((webContents, permission, callback) => {
     if (autoGrantPermissions.has(permission)) {
@@ -373,6 +391,11 @@ app.on('web-contents-created', (_event, contents) => {
   if (contents.getType() === 'webview') {
     // Set up permission handlers for this webview's session
     setupPermissionHandlers(contents.session)
+    applyClientHintsToPage(contents)
+    // The silo's UA may have changed since its session was set up
+    contents.on('did-start-navigation', (details) => {
+      if (details.isMainFrame && !details.isSameDocument) syncSiloUserAgent(contents.session)
+    })
 
     // Inject into child frames (cross-origin iframes like JSFiddle results or embedded call
     // widgets): the notification-click override, so Notification clicks route back to Silo,
@@ -594,6 +617,7 @@ app.whenReady().then(() => {
   nativeTheme.themeSource = initialState.themeMode as 'dark' | 'light' | 'system'
   registerIpcHandlers()
   const mainWindow = createWindow()
+  mainWindow.webContents.once('dom-ready', () => void learnBaseMetadata(mainWindow.webContents))
   attachSyncWindow(mainWindow)
   setTimeout(() => initAutoUpdater(mainWindow), 3000)
 

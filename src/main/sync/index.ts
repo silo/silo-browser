@@ -5,6 +5,7 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, session, shell } from 'electron'
 import { homedir, hostname } from 'os'
 import { SyncEngine, type JoinMode } from './engine'
+import { clearClientHintPreferences } from '../client-hints'
 import {
   getCachedState,
   normalizeState,
@@ -54,8 +55,11 @@ export function initSync(): void {
       return normalized[key] === value
     },
     sendPatch: (patch) => send('sync:patch', patch),
-    clearSession: (groupId) =>
-      session.fromPartition(`persist:silo-group-${groupId}`).clearStorageData(),
+    clearSession: async (groupId) => {
+      const ses = session.fromPartition(`persist:silo-group-${groupId}`)
+      await ses.clearStorageData()
+      clearClientHintPreferences(ses)
+    },
     onStatus: (status) => send('sync:status', status),
     log: (message, err) => console.error(`[sync] ${message}`, err ?? '')
   })
