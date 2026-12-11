@@ -148,6 +148,7 @@ export const useUiStore = defineStore('ui', () => {
   const defaultSleepAfterMinutes = ref(60)
   const confirmCloseChildTabs = ref(false)
   const defaultUserAgent = ref('')
+  const keepBackgroundTabsRendered = ref(false)
 
   function setOpenLinksInNewTab(value: boolean): void {
     openLinksInNewTab.value = value
@@ -162,6 +163,11 @@ export const useUiStore = defineStore('ui', () => {
   function setConfirmCloseChildTabs(value: boolean): void {
     confirmCloseChildTabs.value = value
     window.api.saveConfirmCloseChildTabs(value)
+  }
+
+  function setKeepBackgroundTabsRendered(value: boolean): void {
+    keepBackgroundTabsRendered.value = value
+    window.api.saveKeepBackgroundTabsRendered(value)
   }
 
   function setDefaultUserAgent(value: string): void {
@@ -375,6 +381,8 @@ export const useUiStore = defineStore('ui', () => {
     defaultSleepAfterMinutes.value = (state.defaultSleepAfterMinutes as number | undefined) ?? 60
     confirmCloseChildTabs.value = (state.confirmCloseChildTabs as boolean | undefined) ?? false
     defaultUserAgent.value = (state.defaultUserAgent as string | undefined) ?? ''
+    keepBackgroundTabsRendered.value =
+      (state.keepBackgroundTabsRendered as boolean | undefined) ?? false
     sidebarLayout.value = (state.sidebarLayout as SidebarLayout | undefined) ?? 'sidebar'
     themeMode.value = (state.themeMode as ThemeMode | undefined) ?? 'system'
     accentColor.value = (state.accentColor as AccentColor | undefined) ?? 'black'
@@ -437,6 +445,8 @@ export const useUiStore = defineStore('ui', () => {
     setConfirmCloseChildTabs,
     defaultUserAgent,
     setDefaultUserAgent,
+    keepBackgroundTabsRendered,
+    setKeepBackgroundTabsRendered,
     permissionRequest,
     showPermissionRequest,
     respondToPermission,

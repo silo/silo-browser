@@ -31,6 +31,8 @@ const api = {
     ipcRenderer.invoke('store:save-sidebar-state', expanded),
   saveOpenLinksInNewTab: (value: boolean): Promise<void> =>
     ipcRenderer.invoke('store:save-open-links-in-new-tab', value),
+  saveKeepBackgroundTabsRendered: (value: boolean): Promise<void> =>
+    ipcRenderer.invoke('store:save-keep-background-tabs-rendered', value),
   saveAppearance: (appearance: {
     themeMode: string
     accentColor: string
