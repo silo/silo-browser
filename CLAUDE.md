@@ -66,6 +66,7 @@ sign users out).
 ## Key Files
 - `electron.vite.config.ts` — Unified Vite config (main + preload + renderer)
 - `src/main/index.ts` — Main process entry, frameless BrowserWindow (traffic lights on macOS, title bar overlay on Windows/Linux), permissions, webview context menu
+- `src/main/client-hints.ts` — Client hints (`Sec-CH-UA*` headers, `navigator.userAgentData`) that match each silo's user agent; set on every page through its `webContents.debugger`
 - `src/main/menu.ts` — App menu + accelerators (each sends `shortcut:*` to the renderer), custom tab shortcuts, Ctrl+Tab handling
 - `src/preload/webview.ts` — Sandboxed webview preload: focus/dialog guards, external protocols, back/forward keys + mouse buttons, camera/mic relay
 - `src/preload/media-capture.ts` — Main-world getUserMedia/getDisplayMedia wrapper that reports camera/mic/screen use
@@ -196,7 +197,7 @@ Most are app-menu accelerators (`src/main/menu.ts`) so they work while a page ha
 - Sync's own writes to the state use `saveState(partial, { silent: true })` so they aren't mistaken for user edits.
 - A tab's `<webview>` loads `tab.url` once (`WebviewContainer`). Changing the home URL doesn't navigate an open page;
   Edit tab calls `loadURL()` itself. Keep it that way: sync must never navigate a page away from what the user is doing.
-- Groups support optional `userAgent` field for custom user agent per group
+- Groups support optional `userAgent` field for custom user agent per group; its client hints follow it (`client-hints.ts`)
 - Groups have an optional `icon: { kind: 'letter' | 'emoji' | 'icon' | 'image', value }`; uploaded logos are stored as data URLs in the config. Legacy `iconEmoji` is migrated on load.
 - `titleBarStyle: 'hidden'` on every platform. macOS traffic lights sit at (16, 16) — keep `TRAFFIC_LIGHT_INSET` in `utils/platform.ts` in sync. Windows/Linux use `titleBarOverlay`; the `.wco-spacer` element reserves room for the OS buttons.
 - Child/topbar tabs are runtime-only (not persisted); managed by `topbar-tabs` store

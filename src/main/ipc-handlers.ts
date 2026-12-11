@@ -4,6 +4,7 @@ import { writeFile } from 'fs/promises'
 import { getCachedState, normalizeState, saveState } from './store'
 import { checkForUpdates, quitAndInstall, openReleasesPage } from './updater'
 import { setTabShortcuts } from './menu'
+import { clearClientHintPreferences } from './client-hints'
 
 export function registerIpcHandlers(): void {
   ipcMain.handle('app:get-version', () => {
@@ -111,6 +112,7 @@ export function registerIpcHandlers(): void {
     const partition = `persist:silo-group-${groupId}`
     const ses = session.fromPartition(partition)
     await ses.clearStorageData()
+    clearClientHintPreferences(ses)
   })
 
   ipcMain.handle('shell:open-external', async (_event, url: string) => {
