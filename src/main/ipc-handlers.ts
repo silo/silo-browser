@@ -42,6 +42,10 @@ export function registerIpcHandlers(): void {
     await saveState({ openLinksInNewTab: value })
   })
 
+  ipcMain.handle('store:save-keep-background-tabs-rendered', async (_event, value: boolean) => {
+    await saveState({ keepBackgroundTabsRendered: value })
+  })
+
   ipcMain.handle(
     'store:save-appearance',
     async (

@@ -451,6 +451,25 @@ function setTabShortcut(tabId: string, accelerator: string): void {
             </div>
             <div class="flex items-center gap-3.5 border-b border-row-line py-2.5">
               <div class="flex flex-1 flex-col gap-0.5">
+                <span id="l-background" class="text-[13px] font-semibold">
+                  Keep background tabs rendering
+                </span>
+                <span class="text-[12px] text-fg2">
+                  Hidden tabs keep drawing and loading like the one on screen. Uses more CPU and
+                  memory; for automation and live dashboards
+                </span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                class="switch"
+                aria-labelledby="l-background"
+                :aria-checked="uiStore.keepBackgroundTabsRendered"
+                @click="uiStore.setKeepBackgroundTabsRendered(!uiStore.keepBackgroundTabsRendered)"
+              />
+            </div>
+            <div class="flex items-center gap-3.5 border-b border-row-line py-2.5">
+              <div class="flex flex-1 flex-col gap-0.5">
                 <label for="c-sleep" class="text-[13px] font-semibold">Put idle tabs to sleep</label>
                 <span class="text-[12px] text-fg2"
                   >For new tabs. Asleep tabs don't notify — set mail and chat tabs to Never</span

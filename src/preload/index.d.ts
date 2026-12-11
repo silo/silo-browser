@@ -13,6 +13,7 @@ export interface SiloApi {
   saveGroupsAndActiveTab: (groups: unknown, activeTabId: string | null) => Promise<void>
   saveSidebarState: (expanded: boolean) => Promise<void>
   saveOpenLinksInNewTab: (value: boolean) => Promise<void>
+  saveKeepBackgroundTabsRendered: (value: boolean) => Promise<void>
   saveAppearance: (appearance: {
     themeMode: string
     accentColor: string

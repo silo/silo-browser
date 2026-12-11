@@ -209,7 +209,10 @@ onUnmounted(() => {
 
 <template>
   <div
-    :class="['absolute inset-0', isActive ? 'z-10 visible' : 'z-0 invisible']"
+    :class="[
+      'absolute inset-0',
+      isActive ? 'z-10 visible' : uiStore.keepBackgroundTabsRendered ? 'z-0 visible' : 'z-0 invisible'
+    ]"
   >
     <webview
       ref="webviewRef"

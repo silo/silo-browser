@@ -22,6 +22,8 @@ export interface PersistedState {
   sleepDefaultMigrated: boolean
   confirmCloseChildTabs: boolean
   defaultUserAgent: string
+  /** Background tabs keep rendering (painting, lazy loading) as if on screen */
+  keepBackgroundTabsRendered: boolean
 }
 
 const VALID_THEME_MODES = ['dark', 'light', 'system']
@@ -79,7 +81,8 @@ const defaultState: PersistedState = {
   defaultSleepAfterMinutes: 60,
   sleepDefaultMigrated: true,
   confirmCloseChildTabs: false,
-  defaultUserAgent: ''
+  defaultUserAgent: '',
+  keepBackgroundTabsRendered: false
 }
 
 let cachedState: PersistedState = { ...defaultState }
@@ -131,7 +134,11 @@ export function normalizeState(parsed: Record<string, unknown>): PersistedState 
     sleepDefaultMigrated: true,
     confirmCloseChildTabs:
       typeof parsed.confirmCloseChildTabs === 'boolean' ? parsed.confirmCloseChildTabs : false,
-    defaultUserAgent: typeof parsed.defaultUserAgent === 'string' ? parsed.defaultUserAgent : ''
+    defaultUserAgent: typeof parsed.defaultUserAgent === 'string' ? parsed.defaultUserAgent : '',
+    keepBackgroundTabsRendered:
+      typeof parsed.keepBackgroundTabsRendered === 'boolean'
+        ? parsed.keepBackgroundTabsRendered
+        : false
   }
 }
 

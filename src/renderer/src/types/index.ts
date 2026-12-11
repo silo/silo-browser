@@ -98,6 +98,7 @@ export interface AppState {
   sidebarExpanded: boolean
   sidebarLayout: SidebarLayout
   openLinksInNewTab: boolean
+  keepBackgroundTabsRendered?: boolean
   childTabs: ChildTab[]
   activeChildTabId: string | null
   themeMode: ThemeMode

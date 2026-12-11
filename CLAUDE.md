@@ -151,6 +151,7 @@ Most are app-menu accelerators (`src/main/menu.ts`) so they work while a page ha
 - `store:save-sidebar-state` — Persists sidebar expanded
 - `store:save-sidebar-layout` — Persists `'sidebar'` / `'rail'`
 - `store:save-open-links-in-new-tab` — Persists link opening behavior setting
+- `store:save-keep-background-tabs-rendered` — Persists the keep-background-tabs-rendering setting (per computer, not synced)
 - `store:save-appearance` — Persists theme mode, accent, light/dark shade and silo tint
 - `window:set-chrome-colors` — Window background + Windows/Linux title bar overlay colors
 - `store:clear-group-session` — Clears session data for a group partition
